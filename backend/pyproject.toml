@@ -2,14 +2,15 @@
 name = "runbookai-backend"
 version = "1.0.0"
 requires-python = ">=3.11"
-dependencies = [
-    "pypdf>=7.3.0",
-]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
 
+[tool.ty.environment]
+python = "./.venv"
+
 [tool.pyrefly]
-python-interpreter-path = ".venv/Scripts/python.exe"
+python-interpreter = ".venv/Scripts/python.exe"
+site-package-path = [".venv/Lib/site-packages"]
 search-path = ["."]
