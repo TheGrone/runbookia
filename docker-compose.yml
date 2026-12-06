@@ -1,0 +1,56 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: runbookai-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: runbookai-backend
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_CHAT_MODEL: llama3.2
+      OLLAMA_EMBED_MODEL: nomic-embed-text
+      VECTOR_BACKEND: sqlite
+      SQLITE_DB_PATH: /app/storage/runbookai.db
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost:8080
+    volumes:
+      - sqlite_data:/app/storage
+    depends_on:
+      - ollama
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: runbookai-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  # Opcional: iniciar con `docker compose --profile postgres up` para usar pgvector
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: runbookai-postgres
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: runbook
+      POSTGRES_PASSWORD: runbook
+      POSTGRES_DB: runbookai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  ollama_data:
+  sqlite_data:
+  pg_data:
